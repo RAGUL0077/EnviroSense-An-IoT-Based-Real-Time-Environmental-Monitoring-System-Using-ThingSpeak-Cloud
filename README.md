@@ -1,423 +1,407 @@
-EnviroSense
-
-IoT-Based Environmental Monitoring System Using LPC2129
-
-Microcontroller: LPC2129 (ARM7)
-Programming Language: Embedded C
-IDE: Keil µVision
-Simulation Platform: Proteus 8 Professional
-Development Platform: LPC2129 Development Board
-IoT Platform: ThingSpeak
-Wireless Module: ESP-01 (ESP8266)
+# 🌡️ EnviroSense
+## IoT-Based Environmental Monitoring System Using LPC2129 (ARM7)
 
 ---
 
-1. Abstract
+##  1. Abstract
 
-EnviroSense is an IoT-based environmental monitoring system developed using the LPC2129 ARM7 microcontroller. The system monitors temperature and an adjustable analog voltage using an LM35 temperature sensor and a potentiometer.
+EnviroSense is an IoT-based environmental monitoring system developed using the LPC2129 ARM7 microcontroller.
 
-The LM35 generates an analog voltage proportional to the surrounding temperature. The potentiometer provides an adjustable analog input to demonstrate sensor-like voltage variations.
+The system monitors temperature using an LM35 sensor and adjustable analog voltage using a potentiometer.
 
-The LPC2129 uses its built-in ADC to convert these analog signals into digital values. The measured temperature and voltage are displayed on a 16×2 LCD.
+The LPC2129 ADC converts analog signals into digital values. The readings are displayed on a 16x2 LCD.
 
-An ESP-01 Wi-Fi module is interfaced with the microcontroller through UART communication. It sends the collected sensor data to the ThingSpeak IoT cloud platform using HTTP GET requests.
-
-ThingSpeak stores the uploaded information and provides graphical representations of the monitored values. This allows users to observe the readings remotely through the internet.
+An ESP-01 Wi-Fi module sends the collected sensor data to the ThingSpeak cloud platform using HTTP GET requests.
 
 ---
 
-2. Objectives
+##  2. Objectives
 
-- Monitor surrounding temperature using an LM35 sensor.
-- Read adjustable analog voltage using a potentiometer.
-- Interface analog inputs with the LPC2129 ADC.
-- Display sensor readings on a 16×2 LCD.
-- Establish wireless communication using the ESP-01 Wi-Fi module.
-- Upload sensor readings to the ThingSpeak cloud platform.
-- Monitor environmental data remotely using graphical representations.
-- Understand IoT communication and embedded peripheral interfacing.
-
----
-
-3. Block Diagram
-
-       +------------------+
-       |   LM35 Sensor    |
-       +--------+---------+
-                |
-                v
-       +------------------+
-       |                  |
-       |     LPC2129      |<----+
-       |      ARM7        |     |
-       |                  |     |
-       +--------+---------+     |
-                ^               |
-                |               |
-       +--------+---------+     |
-       |   Potentiometer  |     |
-       +------------------+     |
-                                |
-                +---------------+ 
-                |
-       +--------+---------+
-       |     16x2 LCD     |
-       +------------------+
-
-       +------------------+
-       |     LPC2129      |
-       +--------+---------+
-                |
-              UART
-                |
-                v
-       +------------------+
-       | ESP-01 Wi-Fi     |
-       |     Module       |
-       +--------+---------+
-                |
-              Wi-Fi
-                |
-                v
-       +------------------+
-       |    Internet      |
-       +--------+---------+
-                |
-                v
-       +------------------+
-       |   ThingSpeak     |
-       |   IoT Cloud      |
-       +------------------+
+- Monitor temperature using an LM35 sensor.
+- Read analog voltage using a potentiometer.
+- Interface analog inputs with LPC2129 ADC.
+- Display readings on a 16x2 LCD.
+- Establish wireless communication using ESP-01.
+- Upload sensor data to ThingSpeak.
+- Monitor readings remotely through the internet.
 
 ---
 
-4. Hardware Components
+## 🔲 3. Block Diagram
 
-Component| Quantity| Purpose
-LPC2129 Development Board| 1| Main microcontroller
-LM35 Temperature Sensor| 1| Temperature measurement
-Potentiometer| 1| Adjustable analog voltage input
-ESP-01 Wi-Fi Module| 1| Wireless communication
-16×2 LCD| 1| Display sensor readings
-3.3 V Regulated Supply| 1| ESP-01 power supply
-Connecting Wires| As required| Hardware connections
+```text
+LM35 Sensor --------+
+                    |
+Potentiometer ------+----> LPC2129 ARM7
+                           |
+                 +---------+---------+
+                 |                   |
+                 v                   v
+              16x2 LCD            ESP-01
+                                     |
+                                   Wi-Fi
+                                     |
+                                     v
+                                ThingSpeak
+---
+```
+## 4. Hardware Components
+
+The EnviroSense project consists of the following hardware components:
+
+| S.No | Component | Description |
+|---|---|---|
+| 1 | LPC2129 ARM7 | Main microcontroller |
+| 2 | LM35 | Temperature sensor |
+| 3 | Potentiometer | Adjustable analog voltage input |
+| 4 | ESP-01 | Wi-Fi communication module |
+| 5 | 16×2 LCD | Displays sensor readings |
+| 6 | Power Supply | Provides required operating voltage |
+| 7 | Connecting Wires | Hardware interconnections |
+
+### 4.1 LPC2129 ARM7 Microcontroller
+
+The LPC2129 is an ARM7-based microcontroller used as the main processing unit of the project.
+
+**Functions:**
+- Reads analog signals from the sensors.
+- Converts analog signals into digital values using ADC.
+- Processes the measured data.
+- Displays readings on the LCD.
+- Communicates with the ESP-01 through UART0.
+
+### 4.2 LM35 Temperature Sensor
+
+The LM35 is an analog temperature sensor that produces an output voltage proportional to the surrounding temperature.
+
+**Features:**
+- Measures temperature in Celsius.
+- Sensitivity of 10 mV/°C.
+- Analog output is connected to the ADC input of the LPC2129.
+
+### 4.3 Potentiometer
+
+A potentiometer is used to provide an adjustable analog voltage input.
+
+**Functions:**
+- Produces variable voltage depending on its position.
+- The voltage is read by the LPC2129 ADC.
+- Used to simulate an additional analog sensor input.
+
+**Note:** The potentiometer is used for analog input demonstration and does not measure actual air quality.
+
+### 4.4 ESP-01 Wi-Fi Module
+
+The ESP-01 is an ESP8266-based Wi-Fi module.
+
+**Functions:**
+- Establishes a Wi-Fi connection.
+- Communicates with the LPC2129 through UART0.
+- Sends sensor readings to the ThingSpeak cloud platform.
+- Uses AT commands for Wi-Fi and TCP communication.
+
+### 4.5 16×2 LCD Display
+
+The LCD is used to display the measured temperature and analog voltage.
+
+**Functions:**
+- Displays temperature readings.
+- Displays potentiometer voltage.
+- Provides local monitoring without requiring internet access.
 
 ---
 
-5. Software Requirements
+## 5. Software Requirements
 
-- Embedded C
-- Keil µVision IDE
-- Flash Magic
-- Proteus 8 Professional
-- LPC2129 startup and peripheral support files
-- UART communication driver
-- ADC driver
-- LCD interfacing driver
-- ESP-01 AT command interface
-- ThingSpeak IoT platform
+| S.No | Software | Purpose |
+|---|---|---|
+| 1 | Keil µVision | Embedded C programming |
+| 2 | Flash Magic | Programming the LPC2129 |
+| 3 | Embedded C | Microcontroller programming |
+| 4 | ThingSpeak | Cloud data monitoring |
+| 5 | Proteus | Circuit simulation |
 
 ---
 
-6. Hardware Interfacing
+## 6. Hardware Interfacing
 
-Peripheral| LPC2129 Interface| Function
-LM35| ADC0 Channel 1 (P0.28)| Temperature measurement
-Potentiometer| ADC0 Channel 2 (P0.29)| Analog voltage input
-ESP-01 TX| UART0 RX (P0.1)| Receive data from ESP-01
-ESP-01 RX| UART0 TX (P0.0)| Send commands to ESP-01
-LCD RS| GPIO P0.12| Register selection
-LCD Enable| GPIO P0.13| Enable signal
-LCD D4–D7| GPIO P0.14–P0.17| LCD data communication
+### 6.1 LM35 Interfacing
 
-LM35 Connections
+| LM35 Pin | LPC2129 Connection |
+|---|---|
+| VCC | Suitable regulated supply |
+| GND | GND |
+| OUT | P0.28 / AD0.1 |
 
-- VCC: Suitable sensor supply voltage.
-- GND: Common ground.
-- Output: LPC2129 P0.28 (AD0.1).
+### 6.2 Potentiometer Interfacing
 
-The LM35 produces an output voltage proportional to temperature, with a scale factor of 10 mV/°C.
+| Potentiometer Pin | Connection |
+|---|---|
+| First terminal | 3.3V |
+| Middle terminal | P0.29 / AD0.2 |
+| Third terminal | GND |
 
-Potentiometer Connections
+The potentiometer output changes when its knob is rotated.
 
-- First terminal: 3.3 V.
-- Second terminal: GND.
-- Middle terminal (wiper): LPC2129 P0.29 (AD0.2).
+### 6.3 LCD Interfacing
 
-Rotating the potentiometer changes the analog voltage supplied to the ADC.
+The LCD is connected in 4-bit mode.
 
-ESP-01 Connections
+| LCD Pin | LPC2129 Pin |
+|---|---|
+| RS | P0.12 |
+| RW | GND |
+| EN | P0.13 |
+| D4 | P0.14 |
+| D5 | P0.15 |
+| D6 | P0.16 |
+| D7 | P0.17 |
+| VSS | GND |
+| VDD | Suitable LCD supply |
+| V0 | Contrast adjustment |
 
-- VCC: Regulated 3.3 V.
-- GND: Common ground.
-- TX: LPC2129 P0.1 (UART0 RX).
-- RX: LPC2129 P0.0 (UART0 TX), with suitable level shifting where required.
-- EN/CH_PD: 3.3 V.
-- RST: Proper pull-up connection.
+### 6.4 ESP-01 Interfacing
 
-The ESP-01 requires a stable 3.3 V supply capable of handling its current requirements.
+| ESP-01 Pin | LPC2129 Connection |
+|---|---|
+| TX | P0.1 / RXD0 |
+| RX | P0.0 / TXD0 |
+| VCC | Regulated 3.3V |
+| GND | GND |
+| EN / CH_PD | 3.3V |
 
-LCD Connections
-
-- RS: P0.12.
-- Enable: P0.13.
-- D4: P0.14.
-- D5: P0.15.
-- D6: P0.16.
-- D7: P0.17.
-- RW: GND.
-
-The LCD operates in 4-bit communication mode.
-
----
-
-7. Working Principle
-
-Step 1: System Initialization
-
-- The LPC2129 microcontroller is powered ON.
-- LCD initialization is performed.
-- ADC module is initialized.
-- UART0 communication is configured.
-- ESP-01 Wi-Fi module is initialized.
-- The ESP-01 connects to the configured Wi-Fi network.
-
-Step 2: Temperature Measurement
-
-- The LM35 senses the surrounding temperature.
-- It generates an analog output voltage.
-- The LPC2129 ADC reads the analog voltage.
-- The digital ADC value is converted into temperature in Celsius.
-
-Step 3: Analog Voltage Measurement
-
-- The potentiometer provides an adjustable analog voltage.
-- Rotating the potentiometer changes the input voltage.
-- The LPC2129 ADC converts this voltage into a digital value.
-- The corresponding voltage is calculated.
-
-Step 4: LCD Display
-
-- The calculated temperature is displayed on the LCD.
-- The potentiometer voltage is also displayed.
-- The LCD continuously updates the measured values.
-
-Step 5: Wi-Fi Communication
-
-- The LPC2129 communicates with the ESP-01 through UART0.
-- AT commands are used to configure the ESP-01.
-- The ESP-01 connects to the Wi-Fi network.
-- Sensor values are prepared for transmission.
-
-Step 6: ThingSpeak Cloud Upload
-
-- The ESP-01 establishes a TCP connection with the ThingSpeak server.
-- HTTP GET requests are used to upload the readings.
-- Temperature and potentiometer voltage are uploaded to separate ThingSpeak fields.
-- ThingSpeak stores the readings and generates graphs for remote monitoring.
+**Important:** The ESP-01 requires a stable 3.3V supply. UART voltage compatibility must be ensured. All modules must share a common ground.
 
 ---
 
-8. System Flowchart
+## 7. Working Principle
 
-       +----------------+
-       |    Power ON    |
-       +-------+--------+
-               |
-               v
-       +----------------+
-       | Initialization |
-       | LCD, ADC, UART |
-       +-------+--------+
-               |
-               v
-       +----------------+
-       | Initialize     |
-       | ESP-01 Wi-Fi   |
-       +-------+--------+
-               |
-               v
-       +----------------+
-       | Connect to     |
-       | Wi-Fi Network  |
-       +-------+--------+
-               |
-               v
-       +----------------+
-       | Read LM35      |
-       | Temperature    |
-       +-------+--------+
-               |
-               v
-       +----------------+
-       | Read           |
-       | Potentiometer  |
-       +-------+--------+
-               |
-               v
-       +----------------+
-       | ADC Conversion |
-       | and Calculation|
-       +-------+--------+
-               |
-               v
-       +----------------+
-       | Display Values |
-       | on LCD         |
-       +-------+--------+
-               |
-               v
-       +----------------+
-       | Send Data via  |
-       | ESP-01 Wi-Fi   |
-       +-------+--------+
-               |
-               v
-       +----------------+
-       | Upload Data to |
-       | ThingSpeak     |
-       +-------+--------+
-               |
-               v
-       +----------------+
-       | Repeat Process |
-       +----------------+
+1. The LM35 sensor senses the surrounding temperature.
+2. The LM35 generates an analog voltage proportional to the temperature.
+3. The potentiometer provides an adjustable analog voltage.
+4. Both analog signals are connected to the ADC channels of the LPC2129.
+5. The ADC converts the analog signals into digital values.
+6. The microcontroller calculates the corresponding temperature and voltage.
+7. The measured values are displayed on the 16×2 LCD.
+8. The LPC2129 communicates with the ESP-01 using UART0.
+9. The ESP-01 connects to the Wi-Fi network.
+10. Sensor readings are uploaded to ThingSpeak using HTTP GET requests over a TCP connection.
+11. The uploaded readings can be monitored through the ThingSpeak cloud dashboard.
 
 ---
 
-9. Project Configuration
+## 8. System Flowchart
 
-Parameter| Value
-Microcontroller| LPC2129 ARM7
-ADC Resolution| 10-bit
-ADC Channels| AD0.1 and AD0.2
-ADC Reference Voltage| 3.3 V
-Temperature Sensor| LM35
-Analog Input| Potentiometer
-LM35 ADC Pin| P0.28
-Potentiometer ADC Pin| P0.29
-Wi-Fi Module| ESP-01
-Communication Interface| UART0
-UART Baud Rate| 9600
-Cloud Platform| ThingSpeak
-Data Transfer Protocol| HTTP
-LCD Mode| 4-bit
+```text
+          START
+            |
+            v
+      Initialize LCD
+            |
+            v
+      Initialize ADC
+            |
+            v
+      Initialize UART0
+            |
+            v
+    Initialize ESP-01
+            |
+            v
+      Read LM35 Sensor
+            |
+            v
+    Read Potentiometer
+            |
+            v
+     Convert ADC Values
+            |
+            v
+      Calculate Values
+            |
+            v
+       Display on LCD
+            |
+            v
+    Send Data to ESP-01
+            |
+            v
+    Upload to ThingSpeak
+            |
+            v
+      Repeat Process
+
+```
+---
+
+## 9. Project Configuration
+
+### 9.1 ADC Configuration
+
+The LPC2129 contains a 10-bit ADC.
+
+- ADC resolution: 10 bits.
+- Digital output range: 0–1023.
+- Reference voltage: 3.3V.
+- ADC0 channel 1 is used for the LM35.
+- ADC0 channel 2 is used for the potentiometer.
+
+**ADC Voltage Formula:**
+
+\[
+Voltage = \frac{ADC\ Value \times 3.3}{1023}
+\]
+
+### 9.2 Temperature Calculation
+
+The LM35 sensor has a sensitivity of 10 mV per degree Celsius.
+
+\[
+Temperature = \frac{Voltage\ (mV)}{10}
+\]
+
+### 9.3 UART Configuration
+
+UART0 is used for communication between the LPC2129 and ESP-01.
+
+- Communication interface: UART0.
+- Baud rate: 9600 bps.
+- TX pin: P0.0.
+- RX pin: P0.1.
 
 ---
 
-10. ThingSpeak Configuration
+## 10. ThingSpeak Cloud Configuration
 
-ThingSpeak is an IoT cloud platform used to collect, store, visualize and analyze sensor data.
+ThingSpeak is an IoT cloud platform used to collect and visualize sensor data.
 
-Channel Configuration
+### Configuration Steps
 
-Field| Description
-Field 1| Temperature (°C)
-Field 2| Potentiometer Voltage (mV)
-
-Data Upload Process
-
-1. Create a ThingSpeak account.
+1. Create an account on ThingSpeak.
 2. Create a new channel.
-3. Enable Field 1 and Field 2.
-4. Obtain the channel Write API Key.
-5. Configure the Wi-Fi credentials and API key in the ESP-01 program.
-6. Connect the ESP-01 to the Wi-Fi network.
-7. Upload sensor values to ThingSpeak.
-8. View the readings through the channel graphs.
+3. Enable the required fields.
+4. Configure the channel fields.
+5. Copy the channel Write API Key.
+6. Configure the ESP-01 to connect to the Wi-Fi network.
+7. Send the sensor values to ThingSpeak.
+
+### Channel Field Configuration
+
+| Field | Parameter |
+|---|---|
+| Field 1 | Temperature (°C) |
+| Field 2 | Potentiometer Voltage (mV) |
+
+The ESP-01 sends the readings to ThingSpeak through HTTP GET requests over a TCP connection.
+
+The cloud dashboard displays the uploaded values as graphs.
 
 ---
 
-11. Project Files
+## 11. Project Files
 
-File| Description
-main.c| Main program and system execution
-4bit_lcd.h| LCD interfacing functions
-ADC.H| ADC initialization and sensor reading
-UART0.H| UART0 communication functions
-ESP01.H| ESP-01 Wi-Fi and ThingSpeak communication
-delay.h| Delay functions
-
----
-
-12. Testing and Verification
-
-Test Case| Expected Result
-Power ON| System initializes successfully
-LM35 temperature changes| LCD temperature reading changes
-Potentiometer rotation| Analog voltage reading changes
-ADC conversion| Analog input converted into digital value
-LCD initialization| Sensor readings displayed
-ESP-01 initialization| Wi-Fi module responds to AT commands
-Wi-Fi connection| ESP-01 connects to configured network
-ThingSpeak upload| Sensor values uploaded to cloud
-Cloud monitoring| Graphs display uploaded readings
+| File Name | Description |
+|---|---|
+| `main.c` | Main program |
+| `4bit_lcd.h` | LCD initialization and display functions |
+| `ADC.H` | ADC initialization and reading functions |
+| `UART0.H` | UART0 communication functions |
+| `ESP01.H` | ESP-01 Wi-Fi communication functions |
+| `delay.h` | Delay functions |
 
 ---
 
-13. Advantages
+## 12. Testing and Verification
 
-- Provides temperature monitoring.
-- Displays sensor readings in real time.
-- Supports wireless data communication.
-- Allows remote monitoring through ThingSpeak.
-- Stores readings in the cloud.
-- Provides graphical representation of sensor data.
-- Demonstrates practical IoT implementation using ARM7.
+The project is tested by checking the sensor readings and communication between the modules.
 
----
+### Test 1: Temperature Measurement
 
-14. Limitations
+The LM35 sensor provides an analog voltage based on the surrounding temperature.
 
-- Internet connectivity is required for cloud monitoring.
-- Wi-Fi communication depends on network availability.
-- LM35 measures temperature only.
-- The potentiometer is used to simulate an adjustable analog sensor output; it does not measure actual air quality.
-- Sensor accuracy depends on the sensor and ADC configuration.
-- ESP-01 requires a stable 3.3 V power supply.
-- ThingSpeak update frequency depends on the account and platform restrictions.
+The LPC2129 converts the analog signal into a digital value and calculates the temperature.
 
----
+### Test 2: Analog Voltage Measurement
 
-15. Applications
+The potentiometer is rotated to change its output voltage.
 
-- Environmental temperature monitoring.
-- Smart home monitoring systems.
-- Greenhouse temperature monitoring.
-- Industrial temperature monitoring.
-- IoT-based sensor data acquisition.
-- Remote monitoring and data logging systems.
+The LPC2129 reads the changing voltage through ADC0 channel 2.
+
+### Test 3: LCD Display
+
+The temperature and potentiometer voltage are displayed on the 16×2 LCD.
+
+### Test 4: Wi-Fi Communication
+
+The ESP-01 establishes a Wi-Fi connection and communicates with the LPC2129 through UART0.
+
+### Test 5: Cloud Monitoring
+
+The sensor readings are uploaded to ThingSpeak and can be monitored through the ThingSpeak cloud dashboard.
 
 ---
 
-16. Future Enhancements
+## 13. Advantages
 
-- Integrate a humidity sensor for humidity monitoring.
-- Interface an MQ135 sensor for gas and air-quality monitoring.
-- Add additional environmental sensors.
+- Real-time temperature monitoring.
+- Simple and low-cost implementation.
+- Wireless data transmission.
+- Cloud-based data visualization.
+- Easy monitoring of sensor readings.
+- Demonstrates ADC and UART communication.
+- Can be expanded with additional sensors.
+
+---
+
+## 14. Limitations
+
+- Requires a stable Wi-Fi connection for cloud updates.
+- The ESP-01 requires a separate regulated 3.3V supply.
+- The current implementation monitors temperature and an adjustable analog voltage.
+- The potentiometer does not provide actual environmental or air-quality measurements.
+- Cloud monitoring depends on internet availability.
+
+---
+
+## 15. Applications
+
+- Indoor temperature monitoring.
+- Basic environmental monitoring demonstrations.
+- IoT and embedded systems education.
+- Remote sensor data monitoring.
+- Smart building monitoring prototypes.
+- Laboratory experiments involving ADC and wireless communication.
+
+---
+
+## 16. Future Enhancements
+
+- Add a humidity sensor for humidity monitoring.
+- Add an air-quality sensor for actual air-quality measurement.
 - Implement MQTT communication.
+- Add alerts when readings exceed configured limits.
 - Develop a mobile application for monitoring.
-- Add automatic alerts when temperature exceeds a predefined limit.
-- Store and analyze historical sensor data.
+- Store historical sensor readings for analysis.
+- Add more sensors to monitor additional environmental parameters.
 
 ---
 
-17. Conclusion
+## 17. Conclusion
 
-EnviroSense demonstrates an IoT-based environmental monitoring system using the LPC2129 ARM7 microcontroller.
+EnviroSense demonstrates the integration of an ARM7-based LPC2129 microcontroller with analog sensors, an LCD display, and an ESP-01 Wi-Fi module.
 
-The project combines analog sensor interfacing, ADC conversion, LCD display, UART communication and wireless connectivity using the ESP-01 module.
+The system reads temperature using an LM35 sensor and measures an adjustable analog voltage using a potentiometer. The LPC2129 processes the ADC values and displays the results on an LCD.
 
-The measured temperature and analog voltage are uploaded to the ThingSpeak cloud platform, allowing remote monitoring and graphical visualization of sensor data.
+Using the ESP-01 Wi-Fi module, the collected data is transmitted to the ThingSpeak cloud platform for remote monitoring and visualization.
 
-This project provides practical experience in Embedded C programming, ARM7 peripheral interfacing, Wi-Fi communication and IoT-based monitoring systems.
+This project provides practical knowledge of embedded C programming, ADC conversion, UART communication, Wi-Fi connectivity, and IoT-based monitoring systems.
 
 ---
 
-18. References
+## 18. References
 
-- NXP LPC2129 Datasheet and User Manual.
-- Texas Instruments LM35 Datasheet.
-- ESP8266 ESP-01 AT Command Documentation.
-- ThingSpeak IoT Platform Documentation.
-- LPC2129 ADC and UART Peripheral Documentation.
+- LPC2129 ARM7 Microcontroller Datasheet
+- LM35 Temperature Sensor Datasheet
+- ESP8266 ESP-01 Module Documentation
+- ThingSpeak IoT Platform Documentation
+- Keil µVision Documentation
